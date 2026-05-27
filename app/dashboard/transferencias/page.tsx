@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { walletApi } from '@/lib/api'
 import { MOVIBANK_COLORS } from '@/lib/movibank-colors'
 import { useQuery } from '@tanstack/react-query'
@@ -189,18 +190,40 @@ export default function TransferenciasPage() {
             Conta Digital — TED, PIX, P2P via Paytime
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => refetch()}
-          className="rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200 hover:shadow-md"
-          style={{
-            border: `1px solid ${MOVIBANK_COLORS.border.medium}`,
-            color: MOVIBANK_COLORS.text.secondary,
-            backgroundColor: MOVIBANK_COLORS.bg.dark,
-          }}
-        >
-          Atualizar
-        </button>
+        <div className="flex gap-2">
+          <Link
+            href="/dashboard/pix-out"
+            className="rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-200 hover:shadow-md hover:opacity-90"
+            style={{
+              backgroundColor: MOVIBANK_COLORS.primary.yellow,
+              color: '#000',
+            }}
+          >
+            PIX OUT
+          </Link>
+          <Link
+            href="/dashboard/ted-out"
+            className="rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-200 hover:shadow-md hover:opacity-90"
+            style={{
+              backgroundColor: MOVIBANK_COLORS.status.info,
+              color: '#fff',
+            }}
+          >
+            TED OUT
+          </Link>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200 hover:shadow-md"
+            style={{
+              border: `1px solid ${MOVIBANK_COLORS.border.medium}`,
+              color: MOVIBANK_COLORS.text.secondary,
+              backgroundColor: MOVIBANK_COLORS.bg.dark,
+            }}
+          >
+            Atualizar
+          </button>
+        </div>
       </div>
 
       {/* Tabela */}

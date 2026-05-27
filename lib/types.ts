@@ -183,6 +183,46 @@ export type TedOutListResponse = {
   data: TedOutEntry[]
 }
 
+// Transaction Simulate
+export type SimulateTransactionPayload = {
+  amount: number
+  flag_id: 1 | 2 | 3 | 4 | 5 | 6 | 8
+  gateway_id?: 1 | 2 | 4
+  modality: 'ONLINE' | 'PHYSICAL' | 'TAP_PHONE'
+  interest: 'CLIENT' | 'ESTABLISHMENT'
+  antifraud_type?: 'THREEDS' | 'IDPAY'
+}
+
+export type SimulateInstallment = {
+  total: number       // centavos que o estabelecimento recebe
+  installment: number // centavos por parcela
+}
+
+export type SimulateTransactionResponse = {
+  amount: number
+  simulation: {
+    credit: Record<string, SimulateInstallment>  // "1x", "2x", ...
+    debit?: number
+    pix?: number
+  }
+}
+
+export const FLAG_LABELS: Record<number, string> = {
+  1: 'MASTERCARD',
+  2: 'VISA',
+  3: 'ELO',
+  4: 'AMERICAN EXPRESS',
+  5: 'HIPERCARD',
+  6: 'OUTROS',
+  8: 'BACEN (PIX)',
+}
+
+export const MODALITY_LABELS: Record<string, string> = {
+  ONLINE: 'Online',
+  PHYSICAL: 'Presencial',
+  TAP_PHONE: 'Tap on Phone',
+}
+
 export type LoginResponse = {
   accessToken: string
   refreshToken: string

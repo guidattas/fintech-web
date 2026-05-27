@@ -73,6 +73,12 @@ export const walletApi = {
 
 export const transactionsApi = {
   list: () => api.get<Transaction[]>('/transactions'),
+
+  simulate: (payload: import('./types').SimulateTransactionPayload) =>
+    api.post<import('./types').SimulateTransactionResponse>(
+      '/transactions/simulate',
+      payload,
+    ),
 }
 
 export const pixApi = {
