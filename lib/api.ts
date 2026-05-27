@@ -1,0 +1,112 @@
+import axios from 'axios'
+import { clearToken, getToken } from './auth'
+import type {
+  LoginResponse,
+  PixChargeResponse,
+  Transaction,
+  UserMe,
+  WalletBalance,
+} from './types'
+
+const api = axios.create({
+  baseURL: process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:3002',
+  headers: { 'Content-Type': 'application/json' },
+})
+
+api.interceptors.request.use((config) => {
+  const token = getToken()
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`
+  }
+  return config
+})
+
+api.interceptors.response.use(
+  (res) => res,
+  (error) => {
+    if (error.response?.status === 401 && typeof window !== 'undefined') {
+      clearToken()
+      window.location.href = '/login'
+    }
+    return Promise.reject(error)
+  },
+)
+
+export const authApi = {
+  login: (email: string, password: string) =>
+    api.post<LoginResponse>('/auth/login', { email, password }),
+
+  register: (name: string, email: string, password: string) =>
+    api.post('/auth/register', { name, email, password }),
+}
+
+export const userApi = {
+  me: () => api.get<UserMe>('/users/me'),
+}
+
+export const walletApi = {
+  balance: () => api.get<WalletBalance>('/wallet'),
+}
+
+export const transactionsApi = {
+  list: () => api.get<Transaction[]>('/transactions'),
+}
+
+export const pixApi = {
+  create: (
+    amount: number,
+    description?: string,
+    provider?: 'auto' | 'fake' | 'paytime',
+  ) =>
+    api.post<PixChargeResponse>('/pix/create', {
+      amount,
+      description,
+      provider,
+    }),
+
+  simulate: (chargeId: string) =>
+    api.post(`/pix/${chargeId}/simulate`),
+}
+
+export const establishmentsApi = {
+  list: (params?: {
+    search?: string
+    status?: string
+    page?: number
+    limit?: number
+  }) => api.get<EstablishmentListResponse>('/establishments', { params }),
+
+  get: (id: string) => api.get<EstablishmentDetails>(`/establishments/${id}`),
+
+  create: (payload: EstablishmentCreatePayload) =>
+    api.post<EstablishmentDetails>('/establishments', payload),
+
+  update: (id: string, payload: Partial<EstablishmentDetails>) =>
+    api.patch<EstablishmentDetails>(`/establishments/${id}`, payload),
+
+  remove: (id: string) => api.delete(`/establishments/${id}`),
+}
+
+// Marketplace API
+export const marketplaceApi = {
+  listEstablishments: (params?: {
+    search?: string
+    filters?: Record<string, any>
+    page?: number
+    perPage?: number
+    sorters?: Array<{ column: string; direction: string }>
+  }) =>
+    api.get('/v1/marketplace/establishments', {
+      params: {
+        ...params,
+        filters: params?.filters ? JSON.stringify(params.filters) : undefined,
+        sorters: params?.sorters ? JSON.stringify(params.sorters) : undefined,
+      },
+      headers: {
+        'integration-key': process.env.NEXT_PUBLIC_INTEGRATION_KEY || '',
+        'x-token': process.env.NEXT_PUBLIC_X_TOKEN || '',
+      },
+    }),
+}
+
+export default api
