@@ -1,24 +1,21 @@
 'use client'
 
-import { useQuery } from '@tanstack/react-query'
 import Link from 'next/link'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { clearToken } from '@/lib/auth'
+import { clearToken, getUser } from '@/lib/auth'
 
 export function Header() {
   const router = useRouter()
-  const { data: user } = useQuery({
-    queryKey: ['me'],
-    queryFn: async () => {
-      const res = await fetch('/api/auth/me')
-      if (!res.ok) throw new Error('Failed to fetch user')
-      return res.json()
-    },
-  })
+  const [user, setUser] = useState<any>(null)
+
+  useEffect(() => {
+    setUser(getUser())
+  }, [])
 
   const handleLogout = () => {
     clearToken()
-    router.push('/login')
+    router.replace('/login')
   }
 
   return (

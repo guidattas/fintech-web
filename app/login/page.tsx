@@ -1,7 +1,7 @@
 'use client'
 
 import { authApi } from '@/lib/api'
-import { setToken } from '@/lib/auth'
+import { setToken, setUser } from '@/lib/auth'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { FiCreditCard } from 'react-icons/fi'
@@ -39,6 +39,7 @@ export default function LoginPage() {
       }
 
       setToken(data.token)
+      if (data.user) setUser(data.user)
       router.push('/dashboard')
     } catch (err: unknown) {
       const msg =

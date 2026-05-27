@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { EstablishmentsGrid } from '@/components/establishments/establishments-grid';
+import { clearToken, getToken, getUser } from '@/lib/auth';
 
 interface User {
   id: string;
@@ -17,41 +18,18 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (!token) {
-      router.push('/');
+    if (!getToken()) {
+      router.replace('/login');
       return;
     }
 
-    const fetchUser = async () => {
-      try {
-        const response = await fetch('/api/auth/me', {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-
-        if (!response.ok) {
-          localStorage.removeItem('token');
-          router.push('/');
-          return;
-        }
-
-        const data = await response.json();
-        setUser(data);
-      } catch (err) {
-        console.error('Erro ao carregar usuário:', err);
-        localStorage.removeItem('token');
-        router.push('/');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchUser();
+    setUser(getUser<User>());
+    setLoading(false);
   }, [router]);
 
   const handleLogout = () => {
-    localStorage.removeItem('token');
-    router.push('/');
+    clearToken();
+    router.replace('/login');
   };
 
   if (loading) {

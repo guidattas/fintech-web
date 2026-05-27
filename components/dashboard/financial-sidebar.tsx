@@ -1,16 +1,14 @@
 'use client'
 
-import { useQuery } from '@tanstack/react-query'
+import { useEffect, useState } from 'react'
+import { getUser } from '@/lib/auth'
 
 export function FinancialSidebar() {
-  const { data: user } = useQuery({
-    queryKey: ['me'],
-    queryFn: async () => {
-      const res = await fetch('/api/auth/me')
-      if (!res.ok) throw new Error('Failed to fetch user')
-      return res.json()
-    },
-  })
+  const [user, setUser] = useState<any>(null)
+
+  useEffect(() => {
+    setUser(getUser())
+  }, [])
 
   const establishment = user?.establishment
 

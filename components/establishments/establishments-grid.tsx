@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { getToken } from '@/lib/auth';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -21,7 +22,7 @@ export function EstablishmentsGrid() {
   const [token, setToken] = useState<string | null>(null);
 
   useEffect(() => {
-    setToken(localStorage.getItem('token'));
+    setToken(getToken());
   }, []);
 
   const { data: establishments = [], isLoading } = useQuery({
@@ -32,7 +33,8 @@ export function EstablishmentsGrid() {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!response.ok) throw new Error('Failed to fetch establishments');
-      return response.json();
+      const json = await response.json();
+      return json.data || json;
     },
     enabled: !!token,
   });
