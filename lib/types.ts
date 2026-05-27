@@ -85,6 +85,57 @@ export type TransfersResponse = {
   data: TransferEntry[]
 }
 
+export type PixKeyType = 'HASH' | 'CPF' | 'CNPJ' | 'EMAIL' | 'PHONE' | 'RANDOM'
+
+export type PixOutRecipient = {
+  name: string | null
+  document: string | null // mascarado
+  bank: string | null
+  pixKeyType: string | null
+}
+
+export type PixOutInitResponse = {
+  intentId: string
+  paytimeId: string | null
+  status: string
+  expiresAt: string
+  pixKey: string
+  pixKeyType: string
+  recipient: PixOutRecipient | null
+}
+
+export type PixOutConfirmResponse = {
+  intentId: string
+  status: string
+  amount: number
+  confirmedAt: string
+  paytimeId: string | null
+  paytimeStatus: string | null
+}
+
+export type PixOutEntry = {
+  id: string
+  status: string
+  amount: number | null
+  pixKey: string
+  pixKeyType: string
+  description: string | null
+  recipientName: string | null
+  recipientDocument: string | null
+  recipientBank: string | null
+  expiresAt: string
+  confirmedAt: string | null
+  createdAt: string
+}
+
+export type PixOutListResponse = {
+  total: number
+  page: number
+  perPage: number
+  lastPage: number
+  data: PixOutEntry[]
+}
+
 export type LoginResponse = {
   accessToken: string
   refreshToken: string

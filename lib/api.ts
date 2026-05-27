@@ -3,6 +3,10 @@ import { clearToken, getToken } from './auth'
 import type {
   LoginResponse,
   PixChargeResponse,
+  PixKeyType,
+  PixOutInitResponse,
+  PixOutConfirmResponse,
+  PixOutListResponse,
   Transaction,
   UserMe,
   WalletBalance,
@@ -82,6 +86,22 @@ export const pixApi = {
 
   simulate: (chargeId: string) =>
     api.post(`/pix/${chargeId}/simulate`),
+}
+
+export const pixOutApi = {
+  init: (type: PixKeyType, key?: string, hash_code?: string, description?: string) =>
+    api.post<PixOutInitResponse>('/pix-out/init', { type, key, hash_code, description }),
+
+  confirm: (intentId: string, amount: number, pin: string, description?: string) =>
+    api.post<PixOutConfirmResponse>('/pix-out/confirm', {
+      intentId,
+      amount,
+      pin,
+      description,
+    }),
+
+  list: (params?: { page?: number; perPage?: number }) =>
+    api.get<PixOutListResponse>('/pix-out', { params }),
 }
 
 export const establishmentsApi = {
