@@ -136,6 +136,53 @@ export type PixOutListResponse = {
   data: PixOutEntry[]
 }
 
+export type TedOutPrepareResponse = {
+  intentId: string
+  status: string
+  expiresAt: string
+  recipient: {
+    name: string
+    document: string
+    bank: string
+    accountType: string
+    account: string
+  }
+  amount: number
+}
+
+export type TedOutExecuteResponse = {
+  intentId: string
+  status: string
+  amount: number
+  executedAt: string
+  paytimeId: string | null
+  paytimeStatus: string | null
+}
+
+export type TedOutEntry = {
+  id: string
+  status: string
+  amount: number
+  recipientName: string
+  recipientDocument: string
+  bankCode: string
+  accountType: string
+  description: string | null
+  paytimeId: string | null
+  paytimeStatus: string | null
+  executedAt: string | null
+  expiresAt: string
+  createdAt: string
+}
+
+export type TedOutListResponse = {
+  total: number
+  page: number
+  perPage: number
+  lastPage: number
+  data: TedOutEntry[]
+}
+
 export type LoginResponse = {
   accessToken: string
   refreshToken: string

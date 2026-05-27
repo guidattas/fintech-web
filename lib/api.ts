@@ -7,6 +7,9 @@ import type {
   PixOutInitResponse,
   PixOutConfirmResponse,
   PixOutListResponse,
+  TedOutPrepareResponse,
+  TedOutExecuteResponse,
+  TedOutListResponse,
   Transaction,
   UserMe,
   WalletBalance,
@@ -102,6 +105,33 @@ export const pixOutApi = {
 
   list: (params?: { page?: number; perPage?: number }) =>
     api.get<PixOutListResponse>('/pix-out', { params }),
+}
+
+export const tedOutApi = {
+  prepare: (data: {
+    first_name: string
+    last_name: string
+    document: string
+    phone_number: string
+    email: string
+    bank_account: {
+      bank_code: string
+      routing_number: string
+      routing_check_digit?: string
+      account_number: string
+      account_check_digit: string
+      type: 'CHECKING' | 'SAVINGS'
+    }
+    amount: number
+    expected_at?: string
+    description?: string
+  }) => api.post<TedOutPrepareResponse>('/ted-out/prepare', data),
+
+  execute: (intentId: string, pin: string) =>
+    api.post<TedOutExecuteResponse>('/ted-out/execute', { intentId, pin }),
+
+  list: (params?: { page?: number; perPage?: number }) =>
+    api.get<TedOutListResponse>('/ted-out', { params }),
 }
 
 export const establishmentsApi = {
