@@ -11,9 +11,11 @@ import {
   FiFileText,
 } from 'react-icons/fi'
 import { getToken, getUser } from '@/lib/auth'
+import { walletApi } from '@/lib/api'
 import { ActionCard } from '@/components/dashboard/action-card'
 import { MetricCard } from '@/components/dashboard/metric-card'
 import { SalesChart } from '@/components/dashboard/sales-chart'
+import type { WalletBalance } from '@/lib/types'
 
 interface User {
   id: string
@@ -24,17 +26,29 @@ interface User {
 export default function DashboardPage() {
   const router = useRouter()
   const [user, setUser] = useState<User | null>(null)
+  const [wallet, setWallet] = useState<WalletBalance | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     if (!getToken()) {
-      router.replace('/login')
+      router.push('/login')
       return
     }
 
     setUser(getUser<User>())
-    setLoading(false)
-  }, [router])
+
+    walletApi
+      .balance()
+      .then((res) => {
+        setWallet(res.data)
+      })
+      .catch((err) => {
+        console.error('Erro ao buscar saldo:', err)
+      })
+      .finally(() => {
+        setLoading(false)
+      })
+  }, [])
 
   if (loading) {
     return (
@@ -115,9 +129,10 @@ export default function DashboardPage() {
         />
         <MetricCard
           label="Saldo disponível"
-          value="1,78"
+          value={wallet ? wallet.saldo.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '0,00'}
           unit="R$"
           subtitle="Extrato"
+          loading={loading}
         />
         <MetricCard
           label="Lançamentos futuros"

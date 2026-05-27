@@ -6,6 +6,11 @@ import type {
   Transaction,
   UserMe,
   WalletBalance,
+  ExtractResponse,
+  TransfersResponse,
+  EstablishmentListResponse,
+  EstablishmentDetails,
+  EstablishmentCreatePayload,
 } from './types'
 
 const api = axios.create({
@@ -33,8 +38,15 @@ api.interceptors.response.use(
 )
 
 export const authApi = {
-  login: (email: string, password: string) =>
-    api.post<LoginResponse>('/auth/login', { email, password }),
+  login: async (email: string, password: string) => {
+    try {
+      // Tenta login como representante primeiro
+      return await api.post<LoginResponse>('/auth/login-representante', { email, password })
+    } catch (err) {
+      // Se falhar, tenta login como usuário comum
+      return await api.post<LoginResponse>('/auth/login', { email, password })
+    }
+  },
 
   register: (name: string, email: string, password: string) =>
     api.post('/auth/register', { name, email, password }),
@@ -46,6 +58,10 @@ export const userApi = {
 
 export const walletApi = {
   balance: () => api.get<WalletBalance>('/wallet'),
+  extract: (params?: { page?: number; perPage?: number }) =>
+    api.get<ExtractResponse>('/wallet/extract', { params }),
+  transfers: (params?: { page?: number; perPage?: number }) =>
+    api.get<TransfersResponse>('/wallet/transfers', { params }),
 }
 
 export const transactionsApi = {

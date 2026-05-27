@@ -2,6 +2,7 @@
 
 import { authApi } from '@/lib/api'
 import { setToken, setUser } from '@/lib/auth'
+import { MOVIBANK_COLORS } from '@/lib/movibank-colors'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { FiCreditCard } from 'react-icons/fi'
@@ -25,115 +26,180 @@ export default function LoginPage() {
         await authApi.register(name, email, password)
       }
 
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      })
+      const response = await authApi.login(email, password)
+      const data = response.data
 
-      const data = await response.json()
-
-      if (!response.ok) {
-        setError(data.message || 'Falha ao fazer login')
+      const token = data.accessToken || data.token
+      if (!token) {
+        setError('Token não recebido do servidor')
+        setLoading(false)
         return
       }
 
-      setToken(data.token)
+      setToken(token)
       if (data.user) setUser(data.user)
+
       router.push('/dashboard')
     } catch (err: unknown) {
-      const msg =
-        (err as { response?: { data?: { message?: string | string[] } } })
-          ?.response?.data?.message ?? 'Erro ao autenticar'
-      setError(Array.isArray(msg) ? msg.join(', ') : String(msg))
-    } finally {
+      const axiosErr = err as { response?: { data?: { message?: string | string[] } } }
+      const msg = axiosErr?.response?.data?.message ?? 'Erro ao autenticar'
+      const errorMsg = Array.isArray(msg) ? msg.join(', ') : String(msg)
+      setError(errorMsg)
       setLoading(false)
     }
   }
 
   return (
     <div className="flex min-h-screen">
-      <div className="hidden flex-1 flex-col justify-between bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 p-12 lg:flex">
-        <div className="flex items-center gap-3 text-white">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-400">
-            <FiCreditCard size={22} />
+      {/* Left side - Brand section */}
+      <div
+        className="hidden flex-1 flex-col justify-between p-12 lg:flex"
+        style={{
+          background: `linear-gradient(135deg, ${MOVIBANK_COLORS.bg.darkest} 0%, ${MOVIBANK_COLORS.bg.dark} 100%)`,
+        }}
+      >
+        <div className="flex items-center gap-3">
+          <div
+            className="flex h-12 w-12 items-center justify-center rounded-xl font-bold text-white text-lg"
+            style={{
+              backgroundColor: MOVIBANK_COLORS.primary.yellow,
+            }}
+          >
+            M
           </div>
-          <span className="text-xl font-semibold">Fintech</span>
+          <span className="text-xl font-bold" style={{ color: MOVIBANK_COLORS.text.primary }}>
+            Movibank
+          </span>
         </div>
+
         <div>
-          <h1 className="text-4xl font-bold leading-tight text-white">
-            Sua conta digital
+          <h1
+            className="text-5xl font-bold leading-tight mb-4"
+            style={{ color: MOVIBANK_COLORS.text.primary }}
+          >
+            Gestão financeira
             <br />
-            <span className="text-emerald-400">simples e segura</span>
+            <span style={{ color: MOVIBANK_COLORS.primary.yellow }}>premium para seu negócio</span>
           </h1>
-          <p className="mt-4 max-w-md text-slate-400">
-            Acompanhe saldo, extrato e PIX em tempo real — tudo em um só lugar.
+          <p
+            className="mt-4 max-w-md text-lg"
+            style={{ color: MOVIBANK_COLORS.text.secondary }}
+          >
+            Controle transações, PIX, cobranças e vendas em tempo real. Tudo integrado em um único painel.
           </p>
         </div>
-        <p className="text-sm text-slate-600">© Fintech Project</p>
+
+        <p style={{ color: MOVIBANK_COLORS.text.tertiary }} className="text-sm">
+          © 2026 Movibank — Fintech Solutions
+        </p>
       </div>
 
-      <div className="flex flex-1 flex-col justify-center bg-slate-950 px-6 py-12 sm:px-12">
+      {/* Right side - Login form */}
+      <div
+        className="flex flex-1 flex-col justify-center px-6 py-12 sm:px-12"
+        style={{ backgroundColor: MOVIBANK_COLORS.bg.white }}
+      >
         <div className="mx-auto w-full max-w-md">
+          {/* Mobile logo */}
           <div className="mb-8 lg:hidden">
-            <div className="flex items-center gap-2 text-white">
-              <FiCreditCard className="text-emerald-400" size={24} />
-              <span className="text-lg font-semibold">Fintech</span>
+            <div className="flex items-center gap-2">
+              <div
+                className="flex h-10 w-10 items-center justify-center rounded-lg font-bold text-white text-sm"
+                style={{
+                  backgroundColor: MOVIBANK_COLORS.primary.yellow,
+                }}
+              >
+                M
+              </div>
+              <span className="text-lg font-bold" style={{ color: MOVIBANK_COLORS.text.primary }}>
+                Movibank
+              </span>
             </div>
           </div>
 
-          <h2 className="text-2xl font-bold text-white">
-            {mode === 'login' ? 'Entrar' : 'Criar conta'}
+          {/* Title */}
+          <h2 className="text-3xl font-bold" style={{ color: MOVIBANK_COLORS.text.primary }}>
+            {mode === 'login' ? 'Bem-vindo' : 'Crie sua conta'}
           </h2>
-          <p className="mt-1 text-sm text-slate-400">
+          <p className="mt-2 text-sm" style={{ color: MOVIBANK_COLORS.text.tertiary }}>
             {mode === 'login'
-              ? 'Acesse seu dashboard financeiro'
-              : 'Cadastre-se e ganhe sua carteira digital'}
+              ? 'Acesse o painel de controle do seu negócio'
+              : 'Comece a gerenciar suas finanças agora'}
           </p>
 
-          <div className="mt-6 flex gap-2 rounded-lg bg-slate-900 p-1">
+          {/* Mode toggle */}
+          <div className="mt-8 flex gap-2 rounded-lg p-1" style={{ backgroundColor: MOVIBANK_COLORS.bg.light }}>
             <button
               type="button"
               onClick={() => setMode('login')}
-              className={`flex-1 rounded-md py-2 text-sm font-medium transition-colors ${
+              className="flex-1 rounded-lg py-2.5 text-sm font-semibold transition-all duration-300"
+              style={
                 mode === 'login'
-                  ? 'bg-emerald-600 text-white'
-                  : 'text-slate-400 hover:text-white'
-              }`}
+                  ? {
+                      backgroundColor: MOVIBANK_COLORS.primary.yellow,
+                      color: MOVIBANK_COLORS.text.primary,
+                      boxShadow: MOVIBANK_COLORS.shadows.md,
+                    }
+                  : {
+                      color: MOVIBANK_COLORS.text.tertiary,
+                    }
+              }
             >
               Login
             </button>
             <button
               type="button"
               onClick={() => setMode('register')}
-              className={`flex-1 rounded-md py-2 text-sm font-medium transition-colors ${
+              className="flex-1 rounded-lg py-2.5 text-sm font-semibold transition-all duration-300"
+              style={
                 mode === 'register'
-                  ? 'bg-emerald-600 text-white'
-                  : 'text-slate-400 hover:text-white'
-              }`}
+                  ? {
+                      backgroundColor: MOVIBANK_COLORS.primary.yellow,
+                      color: MOVIBANK_COLORS.text.primary,
+                      boxShadow: MOVIBANK_COLORS.shadows.md,
+                    }
+                  : {
+                      color: MOVIBANK_COLORS.text.tertiary,
+                    }
+              }
             >
               Cadastro
             </button>
           </div>
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          {/* Form */}
+          <form onSubmit={handleSubmit} className="mt-8 space-y-4">
             {mode === 'register' && (
               <div>
-                <label className="mb-1.5 block text-sm text-slate-400">
-                  Nome
+                <label className="mb-2 block text-sm font-medium" style={{ color: MOVIBANK_COLORS.text.secondary }}>
+                  Nome completo
                 </label>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
-                  className="w-full rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-white outline-none focus:border-emerald-500"
-                  placeholder="Seu nome"
+                  className="w-full rounded-lg border px-4 py-3 outline-none transition-all duration-300"
+                  style={{
+                    borderColor: MOVIBANK_COLORS.border.light,
+                    backgroundColor: MOVIBANK_COLORS.bg.white,
+                    color: MOVIBANK_COLORS.bg.darkest,
+                  }}
+                  onFocus={(e) => {
+                    e.currentTarget.style.borderColor = MOVIBANK_COLORS.primary.yellow
+                    e.currentTarget.style.boxShadow = `0 0 0 3px ${MOVIBANK_COLORS.primary.yellowLight}20`
+                  }}
+                  onBlur={(e) => {
+                    e.currentTarget.style.borderColor = MOVIBANK_COLORS.border.light
+                    e.currentTarget.style.boxShadow = 'none'
+                  }}
+                  placeholder="Seu nome completo"
                 />
               </div>
             )}
+
             <div>
-              <label className="mb-1.5 block text-sm text-slate-400">
+              <label className="mb-2 block text-sm font-medium" style={{ color: MOVIBANK_COLORS.text.secondary }}>
                 E-mail
               </label>
               <input
@@ -141,12 +207,26 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-white outline-none focus:border-emerald-500"
-                placeholder="voce@email.com"
+                className="w-full rounded-lg border px-4 py-3 outline-none transition-all duration-300"
+                style={{
+                  borderColor: MOVIBANK_COLORS.border.light,
+                  backgroundColor: MOVIBANK_COLORS.bg.white,
+                  color: MOVIBANK_COLORS.bg.darkest,
+                }}
+                onFocus={(e) => {
+                  e.currentTarget.style.borderColor = MOVIBANK_COLORS.primary.yellow
+                  e.currentTarget.style.boxShadow = `0 0 0 3px ${MOVIBANK_COLORS.primary.yellowLight}20`
+                }}
+                onBlur={(e) => {
+                  e.currentTarget.style.borderColor = MOVIBANK_COLORS.border.light
+                  e.currentTarget.style.boxShadow = 'none'
+                }}
+                placeholder="seu@email.com"
               />
             </div>
+
             <div>
-              <label className="mb-1.5 block text-sm text-slate-400">
+              <label className="mb-2 block text-sm font-medium" style={{ color: MOVIBANK_COLORS.text.secondary }}>
                 Senha
               </label>
               <input
@@ -155,29 +235,81 @@ export default function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 minLength={6}
-                className="w-full rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-white outline-none focus:border-emerald-500"
+                className="w-full rounded-lg border px-4 py-3 outline-none transition-all duration-300"
+                style={{
+                  borderColor: MOVIBANK_COLORS.border.light,
+                  backgroundColor: MOVIBANK_COLORS.bg.white,
+                  color: MOVIBANK_COLORS.bg.darkest,
+                }}
+                onFocus={(e) => {
+                  e.currentTarget.style.borderColor = MOVIBANK_COLORS.primary.yellow
+                  e.currentTarget.style.boxShadow = `0 0 0 3px ${MOVIBANK_COLORS.primary.yellowLight}20`
+                }}
+                onBlur={(e) => {
+                  e.currentTarget.style.borderColor = MOVIBANK_COLORS.border.light
+                  e.currentTarget.style.boxShadow = 'none'
+                }}
                 placeholder="••••••"
               />
             </div>
 
             {error && (
-              <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-400">
+              <div
+                className="rounded-lg px-4 py-3 text-sm"
+                style={{
+                  backgroundColor: `${MOVIBANK_COLORS.status.error}15`,
+                  color: MOVIBANK_COLORS.status.error,
+                  borderLeft: `4px solid ${MOVIBANK_COLORS.status.error}`,
+                }}
+              >
                 {error}
-              </p>
+              </div>
             )}
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-lg bg-emerald-600 py-3 font-medium text-white transition-colors hover:bg-emerald-500 disabled:opacity-50"
+              className="w-full rounded-lg py-3 font-semibold transition-all duration-300 hover:shadow-lg disabled:opacity-60 disabled:cursor-not-allowed"
+              style={{
+                backgroundColor: MOVIBANK_COLORS.primary.yellow,
+                color: MOVIBANK_COLORS.text.primary,
+              }}
             >
               {loading
-                ? 'Aguarde...'
+                ? 'Processando...'
                 : mode === 'login'
                   ? 'Entrar'
                   : 'Criar conta'}
             </button>
           </form>
+
+          <p className="mt-6 text-center text-sm" style={{ color: MOVIBANK_COLORS.text.tertiary }}>
+            {mode === 'login' ? (
+              <>
+                Não tem conta?{' '}
+                <button
+                  type="button"
+                  onClick={() => setMode('register')}
+                  className="font-semibold transition-colors hover:underline"
+                  style={{ color: MOVIBANK_COLORS.primary.yellow }}
+                >
+                  Cadastre-se
+                </button>
+              </>
+            ) : (
+              <>
+                Já tem conta?{' '}
+                <button
+                  type="button"
+                  onClick={() => setMode('login')}
+                  className="font-semibold transition-colors hover:underline"
+                  style={{ color: MOVIBANK_COLORS.primary.yellow }}
+                >
+                  Faça login
+                </button>
+              </>
+            )}
+          </p>
         </div>
       </div>
     </div>

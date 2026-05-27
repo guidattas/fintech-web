@@ -10,7 +10,10 @@ export type WalletBalance = {
   id: string
   balance: number
   saldo: number
-  userId: string
+  userId?: string
+  establishmentId?: string
+  totalBalance?: number
+  blockedBalance?: number
   updatedAt: string
 }
 
@@ -24,6 +27,62 @@ export type Transaction = {
   description: string | null
   walletId: string
   createdAt: string
+}
+
+export type ExtractEntry = {
+  id: string | number
+  type: string // FEES, PIX, TED, BILLET, P2P
+  modality: string // IN, OUT
+  createdAt: string
+  description: string | null
+  gatewayKey: string | null
+  amount: number // já em reais (pode ser negativo para OUT)
+  status: string
+  oldBalance?: number
+  currentBalance?: number
+}
+
+export type ExtractResponse = {
+  total: number
+  perPage: number
+  page: number
+  lastPage: number
+  data: ExtractEntry[]
+}
+
+export type TransferParty = {
+  name: string | null
+  document: string | null
+  accountNumber: string | null
+  accountType: string | null
+}
+
+export type TransferEntry = {
+  id: string
+  type: string // TED, P2P, PIX, WITHDRAW
+  status: string
+  amount: number // reais
+  originalAmount?: number
+  fees?: number
+  method: string // IN, OUT
+  description: string | null
+  pixKey: string | null
+  endToEnd: string | null
+  gatewayKey: string | null
+  gatewayAuthorization: string | null
+  expectedAt: string | null
+  createdAt: string
+  updatedAt: string | null
+  payer: TransferParty | null
+  recipient: TransferParty | null
+}
+
+export type TransfersResponse = {
+  total: number
+  perPage: number
+  page: number
+  lastPage: number
+  data: TransferEntry[]
 }
 
 export type LoginResponse = {
