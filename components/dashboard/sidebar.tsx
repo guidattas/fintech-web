@@ -1,65 +1,53 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import {
-  FiCreditCard,
   FiHome,
   FiList,
-  FiLogOut,
-  FiSettings,
   FiZap,
+  FiCreditCard,
+  FiArrowUpRight,
+  FiTrendingUp,
+  FiHelpCircle,
+  FiBox,
 } from 'react-icons/fi'
-import { clearToken } from '@/lib/auth'
 
 const links = [
-  { href: '/dashboard', label: 'Início', icon: FiHome },
-  { href: '/dashboard/wallet', label: 'Carteira', icon: FiCreditCard },
-  { href: '/dashboard/transactions', label: 'Transações', icon: FiList },
-  { href: '/dashboard/pix', label: 'PIX', icon: FiZap },
-  { href: '/dashboard/settings', label: 'Configurações', icon: FiSettings },
+  { href: '/dashboard', label: 'Dashboard', icon: FiHome },
+  { href: '/dashboard/cobrancas', label: 'Cobranças', icon: FiList },
+  { href: '/dashboard/pagamentos', label: 'Pagamentos', icon: FiCreditCard },
+  { href: '/dashboard/vendas', label: 'Vendas', icon: FiTrendingUp },
+  { href: '/dashboard/transferencias', label: 'Transferências', icon: FiArrowUpRight },
+  { href: '/dashboard/relatorios', label: 'Relatórios', icon: FiTrendingUp },
+  { href: '/dashboard/solicita coes', label: 'Solicitações', icon: FiHelpCircle },
+  { href: '/dashboard/estabelecimento', label: 'Estabelecimento', icon: FiBox },
 ]
 
 export function Sidebar() {
   const pathname = usePathname()
-  const router = useRouter()
-
-  function logout() {
-    clearToken()
-    router.push('/login')
-  }
 
   return (
-    <aside className="flex w-64 flex-col border-r border-[var(--border-medium)] bg-[var(--bg-darkest)] p-6">
+    <aside className="hidden md:flex w-64 flex-col border-r border-gray-200 bg-white p-6 overflow-y-auto">
       {/* Logo and Badge */}
-      <div className="mb-10">
-        <div className="flex items-center gap-2 mb-4">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--primary-yellow)] text-sm font-bold text-[var(--bg-darkest)]">
-            M
-          </div>
-          <span className="text-lg font-semibold text-[var(--text-primary)]">
-            MOVIBANK
-          </span>
-        </div>
-        <div className="inline-block rounded-full bg-[var(--primary-yellow)] px-3 py-1 text-xs font-bold text-[var(--bg-darkest)]">
-          SANDBOX
-        </div>
+      <div className="mb-8">
+        <button className="w-full text-center py-3 bg-yellow-500 text-white font-bold rounded-lg hover:bg-yellow-600 transition-colors">
+          Portal
+        </button>
       </div>
 
       {/* Navigation */}
       <nav className="flex flex-1 flex-col gap-1">
         {links.map(({ href, label, icon: Icon }) => {
-          const active =
-            pathname === href ||
-            (href !== '/dashboard' && pathname.startsWith(href))
+          const active = pathname === href || pathname.startsWith(href)
           return (
             <Link
               key={href}
               href={href}
-              className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+              className={`flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-colors ${
                 active
-                  ? 'bg-[var(--primary-yellow)] text-[var(--bg-darkest)] font-semibold'
-                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-medium)] hover:text-[var(--text-primary)]'
+                  ? 'bg-yellow-500 text-white'
+                  : 'text-gray-700 hover:bg-gray-100'
               }`}
             >
               <Icon size={18} />
@@ -68,16 +56,6 @@ export function Sidebar() {
           )
         })}
       </nav>
-
-      {/* Logout Button */}
-      <button
-        type="button"
-        onClick={logout}
-        className="mt-6 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-red-400 transition-colors hover:bg-[var(--bg-medium)]"
-      >
-        <FiLogOut size={18} />
-        Sair
-      </button>
     </aside>
   )
 }
