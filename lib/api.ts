@@ -159,7 +159,7 @@ export const establishmentsApi = {
   remove: (id: string) => api.delete(`/establishments/${id}`),
 }
 
-// Marketplace API
+// Marketplace API — proxied pelo backend (JWT), credenciais Paytime ficam server-side
 export const marketplaceApi = {
   listEstablishments: (params?: {
     search?: string
@@ -168,15 +168,11 @@ export const marketplaceApi = {
     perPage?: number
     sorters?: Array<{ column: string; direction: string }>
   }) =>
-    api.get('/v1/marketplace/establishments', {
+    api.get('/paytime/establishments', {
       params: {
         ...params,
         filters: params?.filters ? JSON.stringify(params.filters) : undefined,
         sorters: params?.sorters ? JSON.stringify(params.sorters) : undefined,
-      },
-      headers: {
-        'integration-key': process.env.NEXT_PUBLIC_INTEGRATION_KEY || '',
-        'x-token': process.env.NEXT_PUBLIC_X_TOKEN || '',
       },
     }),
 }
