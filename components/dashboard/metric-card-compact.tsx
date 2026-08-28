@@ -113,9 +113,9 @@ export function MetricCardCompact({
       ) : (
         <div className="flex items-baseline gap-1">
           <span className="text-xs font-medium text-gray-400">{unit}</span>
-          <span className="text-2xl font-bold tracking-tight text-gray-900">
+          <span className="text-2xl font-bold tracking-tight tabular-nums text-gray-900">
             {intPart}
-            {decPart && <span className="font-medium text-gray-400">,{decPart}</span>}
+            {decPart && `,${decPart}`}
           </span>
         </div>
       )}

@@ -51,14 +51,9 @@ export function HeroBalance({
             <span className="text-sm font-medium text-gray-400">R$</span>
             {loading ? (
               <span className="h-11 w-40 animate-pulse rounded-lg bg-gray-700" />
-            ) : hidden ? (
-              <span className="text-4xl lg:text-5xl font-bold tracking-tight tabular-nums leading-none">
-                ••••
-              </span>
             ) : (
-              <span className="text-4xl lg:text-5xl font-bold tracking-tight tabular-nums leading-none">
-                {intPart}
-                <span className="font-medium text-gray-400">,{decPart}</span>
+              <span className="text-4xl lg:text-5xl font-bold tracking-tight tabular-nums leading-none text-white">
+                {hidden ? '••••' : `${intPart},${decPart}`}
               </span>
             )}
             <button
