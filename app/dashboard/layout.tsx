@@ -12,7 +12,7 @@ export default function DashboardLayout({
   return (
     <AuthGuard>
       <RealtimeProvider>
-        <div className="flex flex-col min-h-screen bg-[var(--bg-darkest)]">
+        <div className="flex flex-col min-h-screen bg-[#F7F7F5]">
           {/* Header */}
           <Header />
 
@@ -23,7 +23,7 @@ export default function DashboardLayout({
 
             {/* Main Content */}
             <main className="flex-1 overflow-auto">
-              <div className="max-w-7xl mx-auto p-6 lg:p-8">
+              <div className="mx-auto max-w-6xl p-6 lg:px-10 lg:py-8">
                 {children}
               </div>
             </main>

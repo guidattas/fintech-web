@@ -12,9 +12,11 @@ import {
 } from 'react-icons/fi'
 import { getToken, getUser } from '@/lib/auth'
 import { walletApi } from '@/lib/api'
-import { ActionCard } from '@/components/dashboard/action-card'
-import { MetricCard } from '@/components/dashboard/metric-card'
-import { SalesChart } from '@/components/dashboard/sales-chart'
+import { HeroBalance } from '@/components/dashboard/hero-balance'
+import { QuickActions } from '@/components/dashboard/quick-actions'
+import { MetricCardCompact } from '@/components/dashboard/metric-card-compact'
+import { SalesChartCompact } from '@/components/dashboard/sales-chart-compact'
+import { RecentMovements, type Movement } from '@/components/dashboard/recent-movements'
 import type { WalletBalance } from '@/lib/types'
 
 interface User {
@@ -22,6 +24,41 @@ interface User {
   email: string
   name?: string
 }
+
+const RECENT_MOVEMENTS_PLACEHOLDER: Movement[] = [
+  {
+    id: '1',
+    kind: 'in',
+    title: 'PIX recebido',
+    subtitle: 'Maria S. · há 12 min',
+    amount: 250,
+    sign: '+',
+  },
+  {
+    id: '2',
+    kind: 'card',
+    title: 'Venda cartão',
+    subtitle: 'POS #4127 · há 1h',
+    amount: 89.9,
+    sign: '+',
+  },
+  {
+    id: '3',
+    kind: 'out',
+    title: 'TED enviado',
+    subtitle: 'Fornecedor X · 2h',
+    amount: 1200,
+    sign: '-',
+  },
+  {
+    id: '4',
+    kind: 'boleto',
+    title: 'Boleto liquidado',
+    subtitle: 'Ordem #8801 · ontem',
+    amount: 435,
+    sign: '+',
+  },
+]
 
 export default function DashboardPage() {
   const router = useRouter()
@@ -34,118 +71,113 @@ export default function DashboardPage() {
       router.push('/login')
       return
     }
-
     setUser(getUser<User>())
-
     walletApi
       .balance()
-      .then((res) => {
-        setWallet(res.data)
-      })
-      .catch((err) => {
-        console.error('Erro ao buscar saldo:', err)
-      })
-      .finally(() => {
-        setLoading(false)
-      })
+      .then((res) => setWallet(res.data))
+      .catch((err) => console.error('Erro ao buscar saldo:', err))
+      .finally(() => setLoading(false))
   }, [])
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-yellow-500"></div>
-      </div>
-    )
-  }
+  const balance = wallet?.saldo ?? wallet?.balance ?? 0
+  const blocked = wallet?.blockedBalance ?? 0
+  const toRelease = Math.max(0, (wallet?.totalBalance ?? balance) - balance - blocked)
 
-  const actionCards = [
+  const now = new Date()
+  const greetingDate = now.toLocaleDateString('pt-BR', {
+    weekday: 'long',
+    day: '2-digit',
+    month: 'long',
+  })
+  const capitalized = greetingDate.charAt(0).toUpperCase() + greetingDate.slice(1)
+  const firstName = (user?.name ?? user?.email ?? 'você').split(' ')[0].split('@')[0]
+
+  const actions = [
     {
       icon: <FiList />,
-      title: 'Histórico de transações',
-      description: 'Ver todas as transações',
+      label: 'Histórico',
       onClick: () => router.push('/dashboard/transactions'),
     },
     {
       icon: <FiDollarSign />,
-      title: 'Extrato',
-      description: 'Extrato da conta',
+      label: 'Extrato',
       onClick: () => router.push('/dashboard/extrato'),
     },
     {
       icon: <FiHome />,
-      title: 'Pagar conta',
-      description: 'Realizar pagamento',
+      label: 'Pagar conta',
       onClick: () => {},
     },
     {
       icon: <FiLink2 />,
-      title: 'Link de pagamento',
-      description: 'Gerar link',
+      label: 'Link pagto',
       onClick: () => {},
     },
     {
       icon: <FiZap />,
-      title: 'PIX',
-      description: 'Operações PIX',
+      label: 'PIX',
       onClick: () => router.push('/dashboard/pix'),
+      highlighted: true,
     },
     {
       icon: <FiFileText />,
-      title: 'Emissão de boletos',
-      description: 'Emitir boleto',
+      label: 'Boletos',
       onClick: () => {},
     },
   ]
 
   return (
-    <main className="flex-1 overflow-y-auto bg-gray-50 p-6">
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900 mb-1">Meus Estabelecimentos</h1>
-        <p className="text-gray-600">Olá, {user?.name || user?.email}</p>
+    <div className="flex flex-col gap-6">
+      {/* Greeting */}
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <div className="text-[13px] font-medium text-gray-500">{capitalized}</div>
+          <h1 className="text-2xl lg:text-[26px] font-bold tracking-tight text-gray-900 mt-1">
+            Olá, {firstName}
+          </h1>
+        </div>
       </div>
 
-      {/* Action Cards - Grid 3 columns */}
-      <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {actionCards.map((card, idx) => (
-          <ActionCard key={idx} {...card} />
-        ))}
-      </div>
+      <HeroBalance
+        balance={balance}
+        toRelease={toRelease}
+        blocked={blocked}
+        loading={loading}
+      />
 
-      {/* Metric Cards - Grid 2x2 */}
-      <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
-        <MetricCard
-          label="Faturamento Hoje"
-          value="0,00"
-          unit="R$"
-          badge={{ text: '+0%', color: 'neutral' }}
-          subtitle="Desde ontem"
+      <QuickActions actions={actions} />
+
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <MetricCardCompact
+          label="Faturamento hoje"
+          value="1.842,50"
+          delta={{ value: '12%', direction: 'up' }}
+          sparkline={{
+            points: [25, 22, 24, 18, 20, 15, 17, 10, 12, 7, 9],
+            color: 'green',
+          }}
         />
-        <MetricCard
-          label="Faturamento Mensal"
-          value="0,00"
-          unit="R$"
-          badge={{ text: '+0%', color: 'neutral' }}
-          subtitle="Desde mês passado"
+        <MetricCardCompact
+          label="Faturamento mensal"
+          value="48.219,00"
+          delta={{ value: '8%', direction: 'up' }}
+          sparkline={{
+            points: [22, 20, 17, 19, 14, 16, 11, 13, 8, 10, 6],
+            color: 'yellow',
+          }}
         />
-        <MetricCard
-          label="Saldo disponível"
-          value={wallet ? wallet.saldo.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '0,00'}
-          unit="R$"
-          subtitle="Extrato"
-          loading={loading}
-        />
-        <MetricCard
+        <MetricCardCompact
           label="Lançamentos futuros"
-          value="0,00"
-          unit="R$"
-          subtitle="Antecipe agora"
+          value="7.430,00"
+          action={{ label: 'Antecipar', onClick: () => {} }}
+          bars={{ widths: [3, 2, 1], labels: '7d · 15d · 30d' }}
         />
-      </div>
+      </section>
 
-      {/* Sales Chart */}
-      <div className="mt-8">
-        <SalesChart />
-      </div>
-    </main>
+      <section className="grid grid-cols-1 lg:grid-cols-[1.6fr_1fr] gap-3">
+        <SalesChartCompact />
+        <RecentMovements items={RECENT_MOVEMENTS_PLACEHOLDER} />
+      </section>
+    </div>
   )
 }
