@@ -52,9 +52,11 @@ export function HeroBalance({
             {loading ? (
               <span className="h-11 w-40 animate-pulse rounded-lg bg-gray-700" />
             ) : hidden ? (
-              <span className="text-4xl lg:text-5xl font-bold tracking-tight">••••</span>
+              <span className="text-4xl lg:text-5xl font-bold tracking-tight tabular-nums leading-none">
+                ••••
+              </span>
             ) : (
-              <span className="text-4xl lg:text-5xl font-bold tracking-tight leading-none">
+              <span className="text-4xl lg:text-5xl font-bold tracking-tight tabular-nums leading-none">
                 {intPart}
                 <span className="font-medium text-gray-400">,{decPart}</span>
               </span>
@@ -70,11 +72,15 @@ export function HeroBalance({
           <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-xs">
             <div>
               <span className="text-gray-500">A liberar</span>{' '}
-              <span className="font-semibold text-gray-200">R$ {fmt(toRelease)}</span>
+              <span className="font-semibold text-gray-200 tabular-nums">
+                {hidden ? 'R$ ••••' : `R$ ${fmt(toRelease)}`}
+              </span>
             </div>
             <div>
               <span className="text-gray-500">Bloqueado</span>{' '}
-              <span className="font-semibold text-gray-200">R$ {fmt(blocked)}</span>
+              <span className="font-semibold text-gray-200 tabular-nums">
+                {hidden ? 'R$ ••••' : `R$ ${fmt(blocked)}`}
+              </span>
             </div>
           </div>
         </div>
