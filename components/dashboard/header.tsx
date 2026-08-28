@@ -18,7 +18,11 @@ interface UserWithEstablishment {
   }
 }
 
-export function Header() {
+interface HeaderProps {
+  onMobileMenuClick?: () => void
+}
+
+export function Header({ onMobileMenuClick }: HeaderProps = {}) {
   const [user, setUser] = useState<UserWithEstablishment | null>(null)
 
   useEffect(() => {
@@ -32,7 +36,11 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-gray-200 bg-white px-6">
       <div className="flex items-center gap-4">
-        <button className="rounded-lg p-2 hover:bg-gray-100 md:hidden">
+        <button
+          onClick={onMobileMenuClick}
+          className="rounded-lg p-2 hover:bg-gray-100 md:hidden"
+          aria-label="Abrir menu"
+        >
           <FiMenu size={20} />
         </button>
         <Link href="/dashboard" className="flex items-center">
