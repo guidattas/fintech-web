@@ -187,7 +187,7 @@ export default function TransferenciasPage() {
             Transferências
           </h1>
           <p style={{ color: MOVIBANK_COLORS.text.tertiary }}>
-            Conta Digital — TED, PIX, P2P via Paytime
+            Conta Digital — TED, PIX e P2P
           </p>
         </div>
         <div className="flex gap-2">
@@ -256,7 +256,7 @@ export default function TransferenciasPage() {
               className="text-sm mt-2"
               style={{ color: MOVIBANK_COLORS.text.disabled }}
             >
-              As transferências aparecerão aqui quando realizadas via Paytime
+              As transferências aparecerão aqui quando forem realizadas
             </p>
           </div>
         ) : (

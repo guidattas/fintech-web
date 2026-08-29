@@ -97,9 +97,9 @@ export default function PixPage() {
               }
               className="w-full rounded-lg border border-slate-700 bg-slate-900 px-4 py-2.5 text-white outline-none focus:border-emerald-500"
             >
-              <option value="auto">Automático (Paytime se configurado)</option>
+              <option value="auto">Automático (provedor real se configurado)</option>
               <option value="fake">Fake local (simular)</option>
-              <option value="paytime">Paytime (webhook)</option>
+              <option value="paytime">Cobrança real (webhook)</option>
             </select>
           </div>
           <div>
