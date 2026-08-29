@@ -80,12 +80,11 @@ export default function LoginPage() {
 
         <div className="relative">
           <Image
-            src="/movibank-logo.svg"
+            src="/movibank-logo-dark.svg"
             alt="Movibank"
             width={160}
             height={38}
             priority
-            className="brightness-0 invert"
           />
         </div>
 
@@ -123,7 +122,7 @@ export default function LoginPage() {
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-yellow-400/10 text-yellow-400">
                 <FiShield size={16} />
               </span>
-              Integração direta com a Paytime
+              Conta digital com agência e conta próprias
             </li>
           </ul>
         </div>
