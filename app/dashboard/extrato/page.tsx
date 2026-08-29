@@ -165,7 +165,7 @@ export default function ExtratoPage() {
             Extrato Bancário
           </h1>
           <p style={{ color: MOVIBANK_COLORS.text.tertiary }}>
-            Conta Digital — movimentações via Paytime
+            Conta Digital — movimentações da carteira
           </p>
         </div>
         <button

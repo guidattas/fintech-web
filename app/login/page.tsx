@@ -155,6 +155,7 @@ export default function LoginPage() {
               Entre com o e-mail e senha do representante do estabelecimento.
             </p>
           </div>
+          {/* aviso institucional abaixo do formulário */}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Email */}
@@ -246,8 +247,8 @@ export default function LoginPage() {
           <div className="mt-8 rounded-xl border border-gray-100 bg-white px-4 py-3">
             <p className="flex items-center gap-2 text-xs text-gray-500">
               <FiShield size={13} className="shrink-0 text-yellow-600" />
-              Acesso validado via Paytime. Apenas estabelecimentos aprovados
-              podem entrar.
+              Acesso restrito a estabelecimentos aprovados. Conexão segura via
+              HTTPS.
             </p>
           </div>
         </div>

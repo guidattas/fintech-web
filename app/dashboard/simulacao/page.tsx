@@ -90,7 +90,7 @@ export default function SimulacaoPage() {
           Simulação de Transação
         </h1>
         <p style={{ color: MOVIBANK_COLORS.text.tertiary }}>
-          Calcule taxas e valores líquidos via Paytime
+          Calcule taxas e valores líquidos da operação
         </p>
       </div>
 

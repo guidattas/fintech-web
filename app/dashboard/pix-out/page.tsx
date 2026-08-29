@@ -228,7 +228,7 @@ export default function PixOutPage() {
           PIX OUT
         </h1>
         <p style={{ color: MOVIBANK_COLORS.text.tertiary }}>
-          Transferência via PIX — Conta Digital Paytime
+          Transferência via PIX — Conta Digital
         </p>
       </div>
 

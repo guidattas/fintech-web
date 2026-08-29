@@ -215,7 +215,7 @@ export default function TedOutPage() {
     <div className="mx-auto max-w-5xl space-y-6">
       <div>
         <h1 className="text-2xl font-bold" style={{ color: MOVIBANK_COLORS.text.primary }}>TED OUT</h1>
-        <p style={{ color: MOVIBANK_COLORS.text.tertiary }}>Transferência bancária via TED — Conta Digital Paytime</p>
+        <p style={{ color: MOVIBANK_COLORS.text.tertiary }}>Transferência bancária via TED — Conta Digital</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
